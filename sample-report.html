@@ -4,12 +4,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>Launch report - leaky_app (demo)</title>
 <style>
-body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#16181d}
-h1{margin-bottom:0}.sum{display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
-.sum div{border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem}
-article{border:1px solid #ddd;border-left-width:6px;border-radius:8px;padding:0 1rem;margin:1rem 0}
-.critical{border-left-color:#c62828}.high{border-left-color:#ef6c00}.medium{border-left-color:#0277bd}.low{border-left-color:#888}
-code,pre{background:#f4f4f5;border-radius:4px;overflow-wrap:anywhere}pre{padding:1rem;white-space:pre-wrap}
+body{font:16px/1.55 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:0 16px 48px;color:#14233b;background:#f4fbff}
+h1{margin:0 -16px;padding:40px 24px 8px;background:#bfe6ff;color:#0d2b45;border-radius:0 0 0 0;font-size:2rem;line-height:1.15}
+h1+p{margin:0 -16px;padding:0 24px 28px;background:#bfe6ff;color:#33546e;border-bottom:6px solid #ff7a1a}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.sum div{background:#fff;border-radius:8px;padding:8px 18px}.sum strong{font-size:1.7rem;display:block}
+article{background:#fff;border-left:8px solid;border-radius:8px;padding:0 18px;margin:16px 0;animation:in .5s both}
+article:nth-of-type(2){animation-delay:.08s}article:nth-of-type(3){animation-delay:.16s}article:nth-of-type(n+4){animation-delay:.24s}
+@keyframes in{from{opacity:0;transform:translateX(-24px)}}
+.critical{border-left-color:#b4291f}.high{border-left-color:#e8702a}.medium{border-left-color:#c28a00}.low{border-left-color:#8894ac}
+code,pre{background:#e4e8f0;border-radius:4px;overflow-wrap:anywhere}pre{padding:16px;white-space:pre-wrap}
+@media(prefers-reduced-motion:reduce){article{animation:none}}@media print{article{animation:none}}
 </style></head><body>
 <h1>Launch readiness: leaky_app (demo)</h1>
 <p>Generated 2026-12-23 by shipproof. Static checks only; this is not a penetration test or a guarantee of store approval.</p>
