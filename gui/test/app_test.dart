@@ -7,7 +7,12 @@ Finding finding(Severity s, String title) => Finding(
     'T1', s, title, 'why $title', 'fix $title',
     file: 'android/app/build.gradle.kts', line: 37);
 
-Future<void> open(WidgetTester t, Future<List<Finding>> Function(String) scanner) async {
+Future<void> open(WidgetTester t, Future<List<Finding>> Function(String) scanner,
+    {bool motion = false}) async {
+  // Reduced motion keeps pumpAndSettle usable: no looping scenes.
+  t.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(disableAnimations: !motion);
+  addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
   t.view.physicalSize = const Size(1100, 720);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -72,5 +77,28 @@ void main() {
     await t.tap(find.text('Unlock and export'));
     await t.pumpAndSettle();
     expect(find.text('Pro is not on sale in this build yet.'), findsOneWidget);
+  });
+
+  testWidgets('the inspection plays before the verdict and a click skips it', (t) async {
+    await open(t, (_) async => [finding(Severity.high, 'Debug key')], motion: true);
+    await t.tap(find.text('Choose project folder'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('Inspecting my_app'), findsOneWidget);
+    expect(find.text('HOLD'), findsNothing);
+    await t.tap(find.text('Skip'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('HOLD'), findsOneWidget);
+    expect(find.text('Inspecting my_app'), findsNothing);
+  });
+
+  testWidgets('the inspection ends on its own', (t) async {
+    await open(t, (_) async => [], motion: true);
+    await t.tap(find.text('Choose project folder'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 3));
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('NO KNOWN BLOCKERS'), findsOneWidget);
   });
 }
