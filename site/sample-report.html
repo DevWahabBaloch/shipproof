@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Launch report - leaky_app (demo)</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#16181d}
+h1{margin-bottom:0}.sum{display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem 0}
+.sum div{border:1px solid #ddd;border-radius:8px;padding:.5rem 1rem}
+article{border:1px solid #ddd;border-left-width:6px;border-radius:8px;padding:0 1rem;margin:1rem 0}
+.critical{border-left-color:#c62828}.high{border-left-color:#ef6c00}.medium{border-left-color:#0277bd}.low{border-left-color:#888}
+code,pre{background:#f4f4f5;border-radius:4px;overflow-wrap:anywhere}pre{padding:1rem;white-space:pre-wrap}
+</style></head><body>
+<h1>Launch readiness: leaky_app (demo)</h1>
+<p>Generated 2026-12-23 by shipproof. Static checks only; this is not a penetration test or a guarantee of store approval.</p>
+<div class="sum"><div><strong>4</strong> critical</div><div><strong>3</strong> high</div><div><strong>2</strong> medium</div><div><strong>1</strong> low</div></div>
+<article class="critical">
+<h3>INTERNET permission missing from the release manifest</h3>
+<p><strong>CRITICAL</strong> · AND003 · <code>android&#47;app&#47;src&#47;main&#47;AndroidManifest.xml</code></p>
+<p>Networking works in debug and fails for every user of the release build.</p><p><strong>Fix:</strong> Add &lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;&#47;&gt; to the main AndroidManifest.xml.</p>
+</article><article class="critical">
+<h3>Security rules let anyone write</h3>
+<p><strong>CRITICAL</strong> · BE001 · <code>firestore.rules:1</code></p>
+<p>Any person on the internet can change or delete this data without opening your app.</p><p><strong>Fix:</strong> Scope access to the owner, e.g. `allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;`, then test the rules in the Firebase emulator.</p>
+</article><article class="critical">
+<h3>camera is used but NSCameraUsageDescription is missing</h3>
+<p><strong>CRITICAL</strong> · IOS001 · <code>ios&#47;Runner&#47;Info.plist</code></p>
+<p>App Store Connect rejects builds with a missing purpose string, and iOS terminates the app if the permission is requested without one.</p><p><strong>Fix:</strong> Add NSCameraUsageDescription to Info.plist with a sentence explaining why the app needs this access.</p>
+</article><article class="critical">
+<h3>Hardcoded OpenAI API key ships inside the app</h3>
+<p><strong>CRITICAL</strong> · SEC001 · <code>lib&#47;main.dart:2</code></p>
+<p>Anyone can unpack your APK or IPA, read this value and use it at your expense.</p><p><strong>Fix:</strong> Revoke this key now, then call the service from your own backend or an Edge&#47;Cloud Function so the key never reaches the device.</p>
+</article><article class="high">
+<h3>Sign-up exists but no account deletion was found</h3>
+<p><strong>HIGH</strong> · REL001</p>
+<p>Apple (guideline 5.1.1(v)) and Google Play both require users to be able to delete their account.</p><p><strong>Fix:</strong> Add an in-app &quot;Delete account&quot; action that removes the auth user and their data, plus a web deletion link for the Play listing.</p>
+</article><article class="high">
+<h3>Application ID still uses com.example</h3>
+<p><strong>HIGH</strong> · AND005 · <code>android&#47;app&#47;build.gradle.kts:2</code></p>
+<p>Google Play does not accept com.example packages, and the ID cannot change after the first release.</p><p><strong>Fix:</strong> Set applicationId to a domain you control, and update namespace and iOS bundle id to match.</p>
+</article><article class="high">
+<h3>Release build is signed with the debug key</h3>
+<p><strong>HIGH</strong> · AND004 · <code>android&#47;app&#47;build.gradle.kts:4</code></p>
+<p>Google Play rejects the upload, and you cannot publish updates.</p><p><strong>Fix:</strong> Create an upload keystore, load it from android&#47;key.properties and use it in buildTypes.release.</p>
+</article><article class="medium">
+<h3>The app has no tests</h3>
+<p><strong>MEDIUM</strong> · QA001</p>
+<p>Each change, especially an AI-generated one, can break things nobody notices until users do.</p><p><strong>Fix:</strong> Start with tests for sign-in, payments and whatever loses data when it breaks.</p>
+</article><article class="medium">
+<h3>Unencrypted http:&#47;&#47; URL</h3>
+<p><strong>MEDIUM</strong> · SEC005 · <code>lib&#47;main.dart:3</code></p>
+<p>Traffic can be read or modified, and release builds on Android and iOS block cleartext by default.</p><p><strong>Fix:</strong> Switch the endpoint to https:&#47;&#47;.</p>
+</article><article class="low">
+<h3>1 print() call(s) left in lib&#47;</h3>
+<p><strong>LOW</strong> · QA002 · <code>lib&#47;main.dart:7</code></p>
+<p>print() still writes to device logs in release builds and can leak tokens or personal data.</p><p><strong>Fix:</strong> Use debugPrint behind kDebugMode or a logger that is silent in release.</p>
+</article>
+<h2>Fix prompt for your coding agent</h2><pre>Fix these release issues in this Flutter app. Fix one at a time, run the tests after each, and show proof.
+1. [critical] INTERNET permission missing from the release manifest (android&#47;app&#47;src&#47;main&#47;AndroidManifest.xml): Add &lt;uses-permission android:name=&quot;android.permission.INTERNET&quot;&#47;&gt; to the main AndroidManifest.xml.
+2. [critical] Security rules let anyone write (firestore.rules:1): Scope access to the owner, e.g. `allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;`, then test the rules in the Firebase emulator.
+3. [critical] camera is used but NSCameraUsageDescription is missing (ios&#47;Runner&#47;Info.plist): Add NSCameraUsageDescription to Info.plist with a sentence explaining why the app needs this access.
+4. [critical] Hardcoded OpenAI API key ships inside the app (lib&#47;main.dart:2): Revoke this key now, then call the service from your own backend or an Edge&#47;Cloud Function so the key never reaches the device.
+5. [high] Sign-up exists but no account deletion was found: Add an in-app &quot;Delete account&quot; action that removes the auth user and their data, plus a web deletion link for the Play listing.
+6. [high] Application ID still uses com.example (android&#47;app&#47;build.gradle.kts:2): Set applicationId to a domain you control, and update namespace and iOS bundle id to match.
+7. [high] Release build is signed with the debug key (android&#47;app&#47;build.gradle.kts:4): Create an upload keystore, load it from android&#47;key.properties and use it in buildTypes.release.
+8. [medium] The app has no tests: Start with tests for sign-in, payments and whatever loses data when it breaks.
+9. [medium] Unencrypted http:&#47;&#47; URL (lib&#47;main.dart:3): Switch the endpoint to https:&#47;&#47;.
+10. [low] 1 print() call(s) left in lib&#47; (lib&#47;main.dart:7): Use debugPrint behind kDebugMode or a logger that is silent in release.
+</pre>
+</body></html>

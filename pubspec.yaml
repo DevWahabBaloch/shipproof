@@ -1,0 +1,10 @@
+name: shipproof
+description: Pre-launch checks for Flutter apps - catches the release blockers and security holes that work fine in debug.
+version: 0.1.0
+repository: https://github.com/DevWahabBaloch/shipproof
+environment:
+  sdk: ^3.5.0
+executables:
+  shipproof:
+dev_dependencies:
+  test: ^1.25.0

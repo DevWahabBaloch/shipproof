@@ -1,0 +1,52 @@
+# shipproof
+
+Pre-launch checks for Flutter apps. It catches the things that work in debug and
+break, leak or get rejected in release, which is exactly what a quick review of
+AI-written code tends to miss.
+
+```
+dart pub global activate shipproof
+shipproof path/to/your_app
+```
+
+Your code never leaves your machine and nothing is executed. The free scan makes
+no network requests.
+
+## What it checks
+
+| Area | Examples |
+|---|---|
+| Secrets | OpenAI, Anthropic, Stripe, AWS, GitHub and Supabase service keys in code or bundled assets; bundled `.env`; unignored keystores |
+| Backend | Open Firestore, Storage and Realtime Database rules; Supabase tables without Row Level Security |
+| Network | Disabled TLS verification, `http://` URLs, cleartext traffic, disabled iOS ATS |
+| Android | Debug-signed release, `com.example` id, missing INTERNET permission, `targetSdk` below 36 |
+| iOS | Plugins used without their usage-description strings |
+| Store policy | Sign-up without account deletion |
+
+## Options
+
+```
+shipproof . --fail-on high          # CI gate
+shipproof . --json                  # machine readable
+shipproof . --ignore QA001,SEC005   # skip rules
+shipproof . --html report.html --license KEY   # Pro
+```
+
+Exit codes: `0` passed, `1` findings at the `--fail-on` level, `2` setup error or
+missing license.
+
+## GitHub Actions
+
+```yaml
+- uses: actions/checkout@v4
+- uses: DevWahabBaloch/shipproof@v0.1.0
+  with:
+    fail-on: high
+```
+
+## Limits
+
+Static, pattern-based checks. A clean result does not mean the app is secure or
+that a store will approve it. It does not check authorization logic, server code,
+build output, or multi-package repositories beyond the app you point it at.
+Backend rules are only checked if they are in the repository.

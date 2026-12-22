@@ -1,0 +1,21 @@
+name: shipproof
+description: Fail a pull request that adds a Flutter release blocker or security hole.
+inputs:
+  path:
+    description: Flutter app directory, relative to the repository root
+    default: '.'
+  fail-on:
+    description: critical, high, medium, low or none
+    default: critical
+runs:
+  using: composite
+  steps:
+    - uses: dart-lang/setup-dart@v1
+    - shell: bash
+      env:
+        APP_PATH: ${{ inputs.path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        dart pub get >/dev/null
+        dart run bin/shipproof.dart "$GITHUB_WORKSPACE/$APP_PATH" --fail-on "$FAIL_ON"
