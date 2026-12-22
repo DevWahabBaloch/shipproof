@@ -5,7 +5,7 @@ break, leak or get rejected in release, which is exactly what a quick review of
 AI-written code tends to miss.
 
 ```
-dart pub global activate shipproof
+dart pub global activate --source git https://github.com/DevWahabBaloch/shipproof.git
 shipproof path/to/your_app
 ```
 
@@ -39,7 +39,7 @@ missing license.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: DevWahabBaloch/shipproof@v0.1.0
+- uses: DevWahabBaloch/shipproof@main
   with:
     fail-on: high
 ```
