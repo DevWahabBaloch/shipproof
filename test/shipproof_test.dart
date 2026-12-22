@@ -149,6 +149,18 @@ android {
       expect(f.map((x) => x.id).toSet(), {'AND004', 'AND005', 'AND006'});
       expect(f.firstWhere((x) => x.id == 'AND004').line, 8);
     });
+    test('release falling back to the debug key warns until key.properties exists', () {
+      for (final expression in const [
+        'signingConfigs.findByName("release")\n ?: signingConfigs.getByName("debug")',
+        'if (props.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")',
+      ]) {
+        write('android/app/build.gradle.kts', 'android { buildTypes { release {\n signingConfig = $expression\n } } }');
+        expect(ids(), {'AND007'}, reason: expression);
+      }
+      write('.gitignore', 'key.properties');
+      write('android/key.properties', 'keyAlias=upload');
+      expect(run_(), isEmpty);
+    });
     test('debug buildType using debug key is fine', () {
       write('android/app/build.gradle', 'android { buildTypes { debug { signingConfig signingConfigs.debug }\n release { signingConfig signingConfigs.release } } }');
       expect(run_(), isEmpty);

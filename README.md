@@ -19,7 +19,7 @@ no network requests.
 | Secrets | OpenAI, Anthropic, Stripe, AWS, GitHub and Supabase service keys in code or bundled assets; bundled `.env`; unignored keystores |
 | Backend | Open Firestore, Storage and Realtime Database rules; Supabase tables without Row Level Security |
 | Network | Disabled TLS verification, `http://` URLs, cleartext traffic, disabled iOS ATS |
-| Android | Debug-signed release, `com.example` id, missing INTERNET permission, `targetSdk` below 36 |
+| Android | Debug-signed release (or a fallback to it), `com.example` id, missing INTERNET permission, `targetSdk` below 36 |
 | iOS | Plugins used without their usage-description strings |
 | Store policy | Sign-up without account deletion |
 

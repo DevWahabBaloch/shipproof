@@ -41,8 +41,18 @@ List<Finding> checkAndroid(Project p) {
     final release = _block(src, RegExp(r'buildTypes\s*\{'));
     if (release != null) {
       final rel = _block(release.$2, RegExp(r'''(?:\brelease|getByName\(\s*["']release["']\s*\))\s*\{'''));
-      final m = rel == null ? null : RegExp(r'''signingConfig\s*=?\s*signingConfigs\.(?:debug\b|getByName\(\s*["']debug["']\s*\))''').firstMatch(rel.$2);
-      if (m != null) {
+      const debugKey = r'''signingConfigs\.(?:debug\b|(?:getByName|findByName)\(\s*["']debug["'])''';
+      final m = rel == null ? null : RegExp('signingConfig\\b[\\s\\S]*?($debugKey)').firstMatch(rel.$2);
+      // Another signing config beside the debug one means debug is only a fallback.
+      final fallback = m != null && RegExp('''signingConfigs\\.(?!debug\\b|(?:getByName|findByName)\\(\\s*["']debug)\\w''').hasMatch(rel!.$2);
+      if (fallback) {
+        if (!p.exists('android/key.properties')) {
+          out.add(Finding('AND007', Severity.medium, 'Release build falls back to the debug key',
+              'android/key.properties is missing, so a release built from this copy is likely debug-signed and Google Play will reject it.',
+              'Create android/key.properties for your upload keystore, or make the release build fail when it is missing.',
+              file: gradle, line: lineOf(src, release.$1 + rel.$1 + m.start)));
+        }
+      } else if (m != null) {
         out.add(Finding('AND004', Severity.high, 'Release build is signed with the debug key',
             'Google Play rejects the upload, and you cannot publish updates.',
             'Create an upload keystore, load it from android/key.properties and use it in buildTypes.release.',
