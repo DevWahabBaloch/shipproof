@@ -250,4 +250,19 @@ android {
       expect(await checkLicense('k', organizationId: ''), LicenseStatus.notOnSale);
     });
   });
+  test('a project held in memory, as in the browser, scans like one on disk', () {
+    const root = 'demo/leaky_app';
+    final paths = <String>[];
+    final contents = <String, String>{};
+    for (final f in Directory(root).listSync(recursive: true).whereType<File>()) {
+      final path = f.path.substring(root.length + 1).replaceAll(r'\', '/');
+      paths.add(path);
+      contents[path] = f.readAsStringSync();
+    }
+    List<Object?> json(Project p) => [for (final f in scan(p)) f.toJson()];
+    final inMemory = Project.fromMemory('leaky_app', paths, contents);
+    expect(json(inMemory), json(Project.load(root)));
+    expect(() => Project.fromMemory('x', ['readme.md'], {}),
+        throwsA(isA<ProjectException>()));
+  });
 }

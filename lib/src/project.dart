@@ -1,62 +1,48 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'disk_none.dart' if (dart.library.io) 'disk_io.dart';
 
 /// Read-only view of a Flutter app. Nothing in the project is ever executed.
 class Project {
-  Project._(this.root, this.files);
+  Project(this.root, this.files,
+      {required bool Function(String) exists, required String? Function(String) read})
+      : _exists = exists,
+        _read = read;
 
   final String root;
 
   /// Project-relative paths using forward slashes.
   final List<String> files;
 
-  static const _skipDirs = {
+  final bool Function(String) _exists;
+  final String? Function(String) _read;
+
+  static const skipDirs = {
     '.git', '.dart_tool', 'build', 'Pods', '.symlinks', 'ephemeral',
     'node_modules', '.gradle', '.idea', '.fvm', 'example', 'test_driver',
   };
-  static const _maxBytes = 1024 * 1024;
+  static const maxBytes = 1024 * 1024;
 
-  static Project load(String path) {
-    final dir = Directory(path);
-    if (!File('${dir.path}/pubspec.yaml').existsSync()) {
-      throw ProjectException('No pubspec.yaml in "$path". '
-          'Point shipproof at the root of a Flutter app.');
-    }
-    final files = <String>[];
-    void walk(Directory d, String prefix) {
-      final List<FileSystemEntity> entries;
-      try {
-        entries = d.listSync(followLinks: false);
-      } on FileSystemException {
-        return;
-      }
-      for (final e in entries) {
-        final name = e.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
-        if (e is Directory) {
-          if (!_skipDirs.contains(name)) walk(e, '$prefix$name/');
-        } else if (e is File) {
-          files.add('$prefix$name');
-        }
-      }
-    }
+  static Project load(String path) => loadFromDisk(path);
 
-    walk(dir, '');
-    files.sort();
-    return Project._(dir.path, files);
+  /// A project held in memory, for where there is no file system (the browser).
+  /// [paths] lists every file; [contents] holds the text of those worth reading.
+  static Project fromMemory(
+      String name, Iterable<String> paths, Map<String, String> contents) {
+    final all = paths.toSet();
+    if (!all.contains('pubspec.yaml')) throw ProjectException.noPubspec(name);
+    final files = [
+      for (final p in all)
+        if (!p.split('/').reversed.skip(1).any(skipDirs.contains)) p,
+    ]..sort();
+    return Project(name, files,
+        exists: all.contains, read: (p) => contents[p]);
   }
 
-  bool exists(String relative) => File('$root/$relative').existsSync();
+  bool exists(String relative) => _exists(relative);
 
   /// Returns null for missing, oversized or unreadable files.
-  String? read(String relative) {
-    final f = File('$root/$relative');
-    try {
-      if (!f.existsSync() || f.lengthSync() > _maxBytes) return null;
-      return utf8.decode(f.readAsBytesSync(), allowMalformed: true);
-    } on FileSystemException {
-      return null;
-    }
-  }
+  String? read(String relative) => _read(relative);
 
   Iterable<String> where(bool Function(String) test) => files.where(test);
 
@@ -74,6 +60,9 @@ class Project {
 
 class ProjectException implements Exception {
   ProjectException(this.message);
+  ProjectException.noPubspec(String path)
+      : message = 'No pubspec.yaml in "$path". '
+            'Point shipproof at the root of a Flutter app.';
   final String message;
   @override
   String toString() => message;
