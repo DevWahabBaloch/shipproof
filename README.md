@@ -43,6 +43,24 @@ Exit codes: `0` passed, `1` findings at the `--fail-on` level, `2` setup error.
     fail-on: high
 ```
 
+## Built with
+
+| Part | Tech |
+|---|---|
+| Scanner and CLI | Dart, with no runtime dependencies |
+| Desktop app (`gui/`) | Flutter for macOS, `file_selector`, `desktop_drop` |
+| Browser scan | The same scanner compiled with `dart compile js`; files stay in your browser |
+| Website (`site/`) | Plain HTML, CSS, JavaScript and Canvas, hosted on GitHub Pages |
+| CI | A composite GitHub Action (`action.yml`) |
+| Tests | `package:test`, and `flutter_test` for the app |
+
+To work on it:
+
+```
+dart pub get && dart test
+cd gui && flutter test
+```
+
 ## Limits
 
 Static, pattern-based checks. A clean result does not mean the app is secure or
