@@ -252,37 +252,3 @@ class Detail extends StatelessWidget {
   }
 }
 
-class LicenseDialog extends StatefulWidget {
-  const LicenseDialog({super.key});
-
-  @override
-  State<LicenseDialog> createState() => _LicenseDialogState();
-}
-
-class _LicenseDialogState extends State<LicenseDialog> {
-  final _key = TextEditingController();
-
-  @override
-  void dispose() {
-    _key.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Export needs Pro'),
-    content: TextField(
-      controller: _key,
-      autofocus: true,
-      decoration: const InputDecoration(labelText: 'License key'),
-      onSubmitted: (v) => Navigator.pop(context, v),
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(
-        onPressed: () => Navigator.pop(context, _key.text),
-        child: const Text('Unlock and export'),
-      ),
-    ],
-  );
-}

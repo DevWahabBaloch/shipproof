@@ -69,7 +69,7 @@
       await loadEngine();
       const out = JSON.parse(window.shipproofScan(JSON.stringify({ name, paths, contents })));
       if (out.error) status.textContent = out.error;
-      else show(name, out.findings);
+      else show(name, out.findings, out.report);
     } catch (e) {
       status.textContent = e.message || 'That folder could not be read.';
     } finally {
@@ -78,7 +78,16 @@
     }
   }
 
-  function show(name, findings) {
+  function download(name, report) {
+    const url = URL.createObjectURL(new Blob([report], { type: 'text/html' }));
+    const a = el('a', { href: url, download: name + '-report.html' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function show(name, findings, report) {
     const count = s => findings.filter(f => f.severity === s).length;
     const hold = findings.some(f => f.severity === 'critical' || f.severity === 'high');
     status.textContent = '';
@@ -87,7 +96,8 @@
       el('div', { className: 'try-head' },
         el('strong', { className: 'try-stamp' + (hold ? '' : ' ok') }, hold ? 'HOLD' : 'NO BLOCKERS'),
         el('div', {}, el('h3', {}, name), el('p', {}, findings.length ? summary
-          : 'No known release blockers found. Static checks cannot prove an app is secure.'))),
+          : 'No known release blockers found. Static checks cannot prove an app is secure.')),
+        el('button', { className: 'btn', type: 'button', onclick: () => download(name, report) }, 'Download report')),
       ...findings.map((f, i) => {
         const where = f.file ? f.file + (f.line ? ':' + f.line : '') : '';
         const copy = el('button', { className: 'try-copy', type: 'button' }, 'Copy prompt for your coding agent');

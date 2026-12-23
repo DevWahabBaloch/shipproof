@@ -153,18 +153,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
   Future<void> _export() async {
-    final key = await showDialog<String>(context: context, builder: (_) => const LicenseDialog());
-    if (key == null) return;
-    final status = await checkLicense(key.trim());
-    if (!mounted) return;
-    if (status != LicenseStatus.valid) {
-      return _say(switch (status) {
-        LicenseStatus.notOnSale => 'Pro is not on sale in this build yet.',
-        LicenseStatus.unreachable =>
-          'Could not reach the license server. Check your connection and retry.',
-        _ => 'That license key is not valid or has expired.',
-      });
-    }
     final target = await widget.app.savePath('$_name-report.html');
     if (target == null) return;
     try {

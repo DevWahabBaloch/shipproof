@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:js_interop';
 
 import 'package:shipproof/src/project.dart';
+import 'package:shipproof/src/report.dart';
 import 'package:shipproof/src/scanner.dart';
 
 @JS('shipproofScan')
@@ -23,7 +24,11 @@ String _run(String input) {
     if (!project.isFlutter) {
       return jsonEncode({'error': 'This is not a Flutter app: pubspec.yaml has no flutter dependency.'});
     }
-    return jsonEncode({'findings': [for (final f in scan(project)) f.toJson()]});
+    final findings = scan(project);
+    return jsonEncode({
+      'findings': [for (final f in findings) f.toJson()],
+      'report': htmlReport(findings, appName: project.root, date: DateTime.now()),
+    });
   } on ProjectException catch (e) {
     return jsonEncode({'error': e.message});
   }

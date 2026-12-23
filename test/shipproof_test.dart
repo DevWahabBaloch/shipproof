@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:shipproof/src/cli.dart';
-import 'package:shipproof/src/license.dart';
 import 'package:shipproof/src/model.dart';
 import 'package:shipproof/src/project.dart';
 import 'package:shipproof/src/report.dart';
@@ -187,8 +186,7 @@ android {
       out = StringBuffer();
       err = StringBuffer();
     });
-    Future<int> cli(List<String> a, {LicenseStatus status = LicenseStatus.valid}) =>
-        run(a, out: out, err: err, env: {}, license: (_) async => status);
+    Future<int> cli(List<String> a) => run(a, out: out, err: err);
 
     test('exit codes', () async {
       write('lib/a.dart', "const u = 'http://acme.com';");
@@ -203,12 +201,9 @@ android {
       await cli([tmp.path, '--json']);
       expect((jsonDecode(out.toString()) as Map)['findings'], hasLength(1));
     });
-    test('html needs a valid license', () async {
+    test('html report is written', () async {
       final file = '${tmp.path}/r.html';
-      expect(await cli([tmp.path, '--html', file]), 2);
-      expect(await cli([tmp.path, '--html', file, '--license', 'K'], status: LicenseStatus.invalid), 2);
-      expect(File(file).existsSync(), isFalse);
-      expect(await cli([tmp.path, '--html', file, '--license', 'K']), 0);
+      expect(await cli([tmp.path, '--html', file]), 0);
       expect(File(file).readAsStringSync(), contains('Launch readiness'));
     });
     test('html escapes project-controlled text', () {
@@ -219,37 +214,6 @@ android {
     });
   });
 
-  group('license client (local fake server)', () {
-    late HttpServer server;
-    var status = 200;
-    Object body = {};
-    setUp(() async {
-      server = await HttpServer.bind('127.0.0.1', 0);
-      server.listen((r) async {
-        await r.drain<void>();
-        r.response.statusCode = status;
-        r.response.write(jsonEncode(body));
-        await r.response.close();
-      });
-    });
-    tearDown(() => server.close(force: true));
-    Future<LicenseStatus> check() => checkLicense('k', organizationId: 'org', baseUrl: 'http://127.0.0.1:${server.port}');
-
-    test('statuses', () async {
-      status = 200;
-      body = {'status': 'granted', 'organization_id': 'org', 'expires_at': null};
-      expect(await check(), LicenseStatus.valid);
-      body = {'status': 'granted', 'organization_id': 'org', 'expires_at': '2020-01-01T00:00:00Z'};
-      expect(await check(), LicenseStatus.invalid);
-      body = {'status': 'granted', 'organization_id': 'other'};
-      expect(await check(), LicenseStatus.invalid);
-      status = 404;
-      expect(await check(), LicenseStatus.invalid);
-      status = 500;
-      expect(await check(), LicenseStatus.unreachable);
-      expect(await checkLicense('k', organizationId: ''), LicenseStatus.notOnSale);
-    });
-  });
   test('a project held in memory, as in the browser, scans like one on disk', () {
     const root = 'demo/leaky_app';
     final paths = <String>[];

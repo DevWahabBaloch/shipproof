@@ -9,8 +9,8 @@ dart pub global activate --source git https://github.com/DevWahabBaloch/shipproo
 shipproof path/to/your_app
 ```
 
-Your code never leaves your machine and nothing is executed. The free scan makes
-no network requests.
+Your code never leaves your machine and nothing is executed. The scan makes no
+network requests. You can also [try it in your browser](https://devwahabbaloch.github.io/shipproof/#try).
 
 ## What it checks
 
@@ -29,11 +29,10 @@ no network requests.
 shipproof . --fail-on high          # CI gate
 shipproof . --json                  # machine readable
 shipproof . --ignore QA001,SEC005   # skip rules
-shipproof . --html report.html --license KEY   # Pro
+shipproof . --html report.html      # report to share
 ```
 
-Exit codes: `0` passed, `1` findings at the `--fail-on` level, `2` setup error or
-missing license.
+Exit codes: `0` passed, `1` findings at the `--fail-on` level, `2` setup error.
 
 ## GitHub Actions
 

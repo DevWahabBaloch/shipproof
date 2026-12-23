@@ -67,16 +67,12 @@ void main() {
     expect(find.text('Choose project folder'), findsOneWidget);
   });
 
-  testWidgets('export asks for a Pro license', (t) async {
+  testWidgets('export writes the report without asking for anything', (t) async {
     await open(t, (_) async => []);
     await choose(t);
     await t.tap(find.text('Export report'));
     await t.pumpAndSettle();
-    expect(find.text('License key'), findsOneWidget);
-    await t.enterText(find.byType(TextField), 'abc');
-    await t.tap(find.text('Unlock and export'));
-    await t.pumpAndSettle();
-    expect(find.text('Pro is not on sale in this build yet.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('the inspection plays before the verdict and a click skips it', (t) async {
